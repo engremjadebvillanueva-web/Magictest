@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Card Trick</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: linear-gradient(135deg, #000428, #004e92);
+  color: white;
+  padding: 20px;
+}
+
+h1 { margin-top: 20px; }
+
+button {
+  padding: 15px 25px;
+  font-size: 18px;
+  border-radius: 10px;
+  border: none;
+  margin: 10px;
+  background: gold;
+  color: black;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.card {
+  background: white;
+  color: black;
+  padding: 15px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>🪄 Magic Card Trick</h1>
+<p id="instruction">Think of ONE card and remember it.</p>
+
+<button onclick="start()">Start Trick</button>
+<button onclick="nextStep()" id="nextBtn" class="hidden">Next</button>
+
+<div class="card-grid hidden" id="cards"></div>
+
+<script>
+let step = 0;
+let selectedPile = 0;
+let piles = [];
+
+const deck = [
+"A♠","2♠","3♠","4♠","5♠","6♠","7♠","8♠","9♠","10♠","J♠","Q♠","K♠",
+"A♥","2♥","3♥","4♥","5♥","6♥","7♥","8♥","9♥","10♥","J♥","Q♥","K♥",
+"A♦","2♦","3♦","4♦","5♦","6♦","7♦","8♦","9♦","10♦","J♦","Q♦","K♦",
+"A♣","2♣","3♣","4♣","5♣","6♣","7♣","8♣","9♣","10♣","J♣","Q♣","K♣"
+];
+
+function start() {
+  shuffle(deck);
+  step = 0;
+  deal();
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function deal() {
+  piles = [[],[],[]];
+  for(let i=0;i<deck.length;i++){
+    piles[i%3].push(deck[i]);
+  }
+  showPiles();
+}
+
+function showPiles() {
+  const container = document.getElementById("cards");
+  container.innerHTML = "";
+  container.classList.remove("hidden");
+
+  piles.forEach((pile, index) => {
+    const div = document.createElement("div");
+    div.innerHTML = "<b>Pile " + (index+1) + "</b><br>" + pile.join(" ");
+    div.className = "card";
+    div.onclick = () => choosePile(index);
+    container.appendChild(div);
+  });
+
+  document.getElementById("instruction").innerText =
+  "Tap the pile that contains your card.";
+}
+
+function choosePile(index) {
+  selectedPile = index;
+  document.getElementById("instruction").innerText =
+  "Great... concentrate on your card 😈";
+}
+
+function nextStep() {
+  let newDeck = [];
+
+  if(selectedPile === 0) newDeck = piles[1].concat(piles[0], piles[2]);
+  if(selectedPile === 1) newDeck = piles[0].concat(piles[1], piles[2]);
+  if(selectedPile === 2) newDeck = piles[0].concat(piles[2], piles[1]);
+
+  deck.splice(0, deck.length, ...newDeck);
+
+  step++;
+
+  if(step < 3){
+    deal();
+  } else {
+    reveal();
+  }
+}
+
+function reveal() {
+  document.getElementById("cards").classList.add("hidden");
+  const card = deck[10];
+  document.getElementById("instruction").innerHTML =
+  "✨ Your card is: <br><h2>" + card + "</h2>";
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+</script>
+
+</body>
+</html>
